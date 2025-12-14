@@ -1,0 +1,13 @@
+[project]
+name = "translation-worker"
+version = "0.1.0"
+description = "Self-terminating translation worker using vLLM"
+requires-python = ">=3.11"
+dependencies = [
+    "boto3>=1.34.0",
+    "requests>=2.31.0",
+]
+
+[tool.uv]
+# This is a script-only project, no package to install
+package = false

@@ -1,0 +1,3 @@
+Hello, I have a question about my recent order.
+The tracking number shows it was delivered, but I never received the package.
+Order number: ORD-2024-12345

@@ -1,0 +1,34 @@
+[Unit]
+Description=Self-Terminating Translation Worker
+Documentation=https://github.com/example/self-terminating-worker
+
+# Wait for network and vLLM service
+After=network.target vllm.service
+Wants=vllm.service
+
+[Service]
+Type=simple
+User=ec2-user
+Group=ec2-user
+
+# Working directory
+WorkingDirectory=/opt/stw
+
+# Environment variables loaded from external file
+EnvironmentFile=/opt/stw/systemd/worker.env
+
+# Execute the worker
+ExecStart=/opt/stw/.venv/bin/python /opt/stw/src/worker/worker.py
+
+# Restart policy: only restart on failure, not on successful exit
+# (successful exit happens after stop-instances call)
+Restart=on-failure
+RestartSec=10
+
+# Logging to journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=translation-worker
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+[Unit]
+Description=Initialize NVIDIA UVM device nodes
+Documentation=https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#unified-memory
+DefaultDependencies=no
+
+# Run after NVIDIA driver is loaded
+After=nvidia-persistenced.service
+After=local-fs.target
+
+# Must run before services that need GPU access
+Before=vllm.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+
+# Load kernel modules and create device nodes
+ExecStart=/usr/sbin/modprobe nvidia-uvm nvidia-modeset
+ExecStart=/usr/bin/nvidia-modprobe -u -c=0
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,48 @@
+[Unit]
+Description=vLLM Inference Server (Podman)
+Documentation=https://docs.vllm.ai/
+After=network-online.target nvidia-uvm.service
+Wants=network-online.target
+Requires=nvidia-uvm.service
+
+[Service]
+Type=simple
+User=root
+Restart=on-failure
+RestartSec=30
+TimeoutStartSec=600
+
+# Environment variables
+Environment="HUGGING_FACE_HUB_TOKEN="
+Environment="CUDA_VISIBLE_DEVICES=0"
+Environment="VLLM_VERSION=v0.11.0"
+Environment="VLLM_MODEL_ID=mistralai/Ministral-3-8B-Instruct-2512"
+
+# Podman container execution
+# Based on llamastack-demo docker-compose.ec2.yaml
+ExecStartPre=-/usr/bin/podman stop vllm
+ExecStartPre=-/usr/bin/podman rm vllm
+ExecStart=/usr/bin/podman run --rm --name vllm \
+    --device nvidia.com/gpu=all \
+    --security-opt label=disable \
+    -e HUGGING_FACE_HUB_TOKEN \
+    -e TRANSFORMERS_CACHE=/root/.cache/huggingface \
+    -e HF_HOME=/root/.cache/huggingface \
+    -e CUDA_VISIBLE_DEVICES=0 \
+    -p 8000:8000 \
+    -v huggingface-cache:/root/.cache/huggingface:Z \
+    docker.io/vllm/vllm-openai:${VLLM_VERSION} \
+    --model ${VLLM_MODEL_ID} \
+    --tokenizer_mode mistral \
+    --config_format mistral \
+    --load_format mistral \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --max-model-len 8192 \
+    --gpu-memory-utilization 0.9 \
+    --dtype auto
+
+ExecStop=/usr/bin/podman stop vllm
+
+[Install]
+WantedBy=multi-user.target
